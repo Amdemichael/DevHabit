@@ -1,0 +1,27 @@
+﻿using DevHabit.Api.Database;
+using Microsoft.EntityFrameworkCore;
+
+namespace DevHabit.Api.Extensions;
+
+public static class DatabaseExtensions
+{
+    public static async Task ApplyMigrateAsync(this WebApplication app)
+    {
+        using IServiceScope scope = app.Services.CreateScope();
+        await using ApplicationDbContext dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();   
+
+        try
+        {
+            await dbContext.Database.MigrateAsync();
+
+            app.Logger.LogInformation("Database migration applied successfully.");
+        }
+        catch (Exception e)
+        {
+            app.Logger.LogError(e, "Error occurred while applying database migration.");
+
+            throw;
+        }
+        
+    } 
+}
